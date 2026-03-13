@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>문의글 등록</title>
+    <style>
+        .container { width: 500px; margin: 20px auto; border: 1px solid #333; padding: 0; }
+        .title-bar { background: #333; color: white; padding: 10px; margin: 0; }
+        .row { display: flex; border-bottom: 1px solid #ddd; }
+        .label { width: 80px; background: #eee; padding: 10px; border-right: 1px solid #ddd; }
+        .content-box { padding: 10px; flex-grow: 1; }
+        input, textarea { width: 95%; padding: 5px; }
+        .btn-area { text-align: center; padding: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3 class="title-bar">| 문의글 등록</h3>
+        <form method="POST">
+            <div class="row">
+                <div class="label">작성자 :</div>
+                <div class="content-box">{{ current_user.name }}</div>
+            </div>
+            <div class="row">
+                <div class="label">제목 :</div>
+                <div class="content-box"><input type="text" name="title" required placeholder="제목을 입력하세요"></div>
+            </div>
+            <div class="row">
+                <div class="label">내용 :</div>
+                <div class="content-box">
+                    <textarea name="content" rows="10" required placeholder="내용을 입력하세요"></textarea>
+                </div>
+            </div>
+            <div class="btn-area">
+                <button type="submit">저장</button>
+                <button type="button" onclick="history.back()">닫기</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

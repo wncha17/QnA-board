@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>문의글 보기/수정</title>
+    <style>
+        .container { width: 500px; margin: 20px auto; border: 1px solid #333; }
+        .title-bar { background: #333; color: white; padding: 10px; margin: 0; }
+        .row { display: flex; border-bottom: 1px solid #ddd; }
+        .label { width: 80px; background: #eee; padding: 10px; border-right: 1px solid #ddd; }
+        .content-box { padding: 10px; flex-grow: 1; }
+        input, textarea { width: 95%; padding: 5px; }
+        .btn-area { text-align: center; padding: 10px; }
+        .reply-area { background: #f9f9f9; padding: 10px; border: 1px solid #ccc; margin-top: 5px; min-height: 50px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3 class="title-bar">
+            | 문의글
+            {% if current_user.is_admin %}
+            답변
+            {% elif post.author_id == current_user.id %}
+            수정/삭제
+            {% else %}
+            보기
+            {% endif %}
+        </h3>
+        <form id="postForm" method="POST">
+            <div class="row">
+                <div class="label">작성자 :</div>
+                <div class="content-box">{{ post.author.name }}</div>
+            </div>
+            <div class="row">
+                <div class="label">일시 :</div>
+                <div class="content-box">{{ (post.created_at + timedelta(hours=9)).strftime('%Y-%m-%d %H:%M:%S') }}</div>
+            </div>
+            <div class="row">
+                <div class="label">제목 :</div>
+                <div class="content-box">
+                    <input type="text" name="title" value="{{ post.title }}" 
+                           {% if not current_user.is_admin and post.author_id != current_user.id %}readonly{% endif %}>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">내용 :</div>
+                <div class="content-box">
+                    <textarea name="content" rows="8" 
+                              {% if not current_user.is_admin and post.author_id != current_user.id %}readonly{% endif %}>{{ post.content }}</textarea>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">답변 :</div>
+                <div class="content-box">
+                    {% if current_user.is_admin %}
+                        <textarea name="reply" rows="5" style="width:95%;" placeholder="답변을 입력하세요">{{ post.reply or '' }}</textarea>
+                    {% else %}
+                        <div class="reply-area">{{ post.reply if post.reply else '등록된 답변이 없습니다.' }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="btn-area">
+                {% if current_user.is_admin %}
+                    <button type="submit">답변저장</button>
+                {% elif post.author_id == current_user.id %}
+                    <button type="submit">저장</button>
+                    <button type="button" onclick="deletePost()">삭제</button>
+                {% endif %}
+                <button type="button" onclick="location.href='/board'">닫기</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function deletePost() {
+            if(confirm("정말로 삭제하시겠습니까?")) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = "{{ url_for('delete_post', post_id=post.id) }}";
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+</body>
+</html>
